@@ -1,0 +1,12 @@
+/course/
+Project.pdf
+
+# Local sustainability environments and dependency installations
+.venv/
+.venv-sustainability/
+.python-sustainability/
+node_modules/
+sustainability/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
