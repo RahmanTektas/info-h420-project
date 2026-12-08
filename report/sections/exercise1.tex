@@ -1,0 +1,63 @@
+\section{Classification}
+
+\subsection*{Method}
+We use the Adult dataset to predict whether a person's income is above
+50K. We remove rows with missing values and exact duplicates, leaving
+30,139 observations. We keep \texttt{education-num} instead of
+\texttt{education} and drop the census weight \texttt{fnlwgt}.
+
+Age is encoded as 0 for people younger than 25 and 1 for people aged 25
+or older. Sex is encoded as 0 for Female and 1 for Male. The target is
+1 for income above 50K and 0 otherwise. The remaining categorical
+attributes are converted to dummy variables.
+
+We split the data into 70\% training, 15\% validation and 15\% test,
+using stratification on income and a random seed of 42. This gives
+21,097 training observations and 4,521 observations in each of the other
+two sets. We use the training set's dummy columns for all three sets.
+We fit \texttt{StandardScaler} on the training set only, then use it to
+transform the validation and test sets.
+
+We train a logistic regression classifier, as in the reweighing
+practical, with \texttt{max\_iter=1000}. We try 100 decision thresholds
+between 0.01 and 0.99 and keep the one with the highest balanced accuracy
+on the validation set. The selected threshold is approximately 0.2278,
+with a validation balanced accuracy of 82.37\%. We then evaluate the
+classifier on the test set without changing this threshold.
+
+\subsection*{Results}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lr}
+        \toprule
+        Test metric & Value \\
+        \midrule
+        Accuracy & 78.96\% \\
+        Balanced accuracy & 81.54\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Classification performance on the test set.}
+    \label{tab:classification-results}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lrr}
+        \toprule
+        & Predicted $\leq 50$K & Predicted $>50$K \\
+        \midrule
+        Actual $\leq 50$K & 2594 & 801 \\
+        Actual $>50$K & 150 & 976 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Confusion matrix on the test set.}
+    \label{tab:classification-confusion}
+\end{table}
+
+\subsection*{Discussion}
+The test set contains more people earning at most 50K than above 50K.
+We therefore also report balanced accuracy, which is the average of
+the true positive rate and the true negative rate. The classifier
+correctly identifies 976 of the 1,126 people earning above 50K, but
+also predicts this class for 801 people earning at most 50K. We keep
+this classifier as the reference for the following exercises.
