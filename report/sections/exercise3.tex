@@ -1,12 +1,91 @@
+
 \section{Fairness}
 
 \subsection*{Method}
-% Describe the approach and any assumptions.
+
+We evaluated the fairness of the reference classifier
+from Exercise 1 with respect to two protected attributes:
+Age and Sex. We retained the same preprocessing, data
+split and binary representation of these attributes.
+
+Fairness was evaluated using Demographic Parity
+Difference (DPD), defined as:
+
+\[
+\mathrm{DPD} =
+\max_{a} P(\hat{Y}=1 \mid A=a)
+-
+\min_{a} P(\hat{Y}=1 \mid A=a).
+\]
+
+A lower DPD indicates a smaller difference in positive
+prediction rates between demographic groups.
+
+In addition to evaluating Age and Sex separately,
+we considered their intersectional combination,
+resulting in four demographic groups.
+
+To mitigate demographic disparities, we applied
+intersectional reweighing. Each training observation
+was assigned a weight according to its demographic
+group and income label:
+
+\[
+w(a,y) = \frac{P(A=a)P(Y=y)}{P(A=a,Y=y)}.
+\]
+
+The weights were computed exclusively from the
+training set and used to train a new logistic
+regression classifier. The decision threshold was
+optimized on the validation set using balanced
+accuracy, following the procedure in Exercise 1.
 
 \subsection*{Results}
-% Add the results, tables or figures here.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lrr}
+        \toprule
+        Metric & Reference & Reweighed \\
+        \midrule
+        Decision threshold & 0.2278 & 0.1783 \\
+        Accuracy & 78.96\% & 76.78\% \\
+        Balanced accuracy & 81.54\% & 79.40\% \\
+        \midrule
+        Age DPD & 0.4548 & 0.2879 \\
+        Sex DPD & 0.3766 & 0.2583 \\
+        Age $\times$ Sex DPD & 0.5809 & 0.4035 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Predictive performance and demographic
+    disparities before and after reweighing.}
+    \label{tab:fairness-results}
+\end{table}
+
+Reweighing reduced demographic disparities
+for all three fairness evaluations. The relative
+reductions in DPD were approximately 36.7\% for Age,
+31.4\% for Sex and 30.5\% for their intersectional
+combination.
 
 \subsection*{Discussion}
-% Explain the results and any limitations.
 
-\null\par
+The results demonstrated a trade-off between
+predictive performance and demographic parity.
+Intersectional reweighing reduced disparities
+across the protected groups at the cost of a
+2.14 percentage-point decrease in balanced accuracy.
+
+Although the mitigation improved demographic parity,
+substantial disparities remained, particularly when
+Age and Sex were considered jointly. Furthermore,
+demographic parity does not capture all aspects
+of algorithmic fairness, such as differences in
+error rates between demographic groups.
+
+The intersectional approach proved useful because
+it considered combined demographic characteristics
+that separate attribute evaluations may overlook.
+The reweighing and fairness evaluation functions
+were implemented as reusable utilities to facilitate
+their integration into Exercise 5.
