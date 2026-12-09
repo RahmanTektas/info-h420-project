@@ -1,12 +1,131 @@
+
 \section{Privacy}
 
 \subsection*{Method}
-% Describe the approach and any assumptions.
+Age and Sex are sensitive. We use the same preprocessing as in
+Section~1 (Age split at 25, Sex coded 0/1). The real values are kept in
+separate columns that are never used as features; they are only used to
+measure errors here and by the auditor in Sections~5 and~6.
+
+\paragraph{Local differential privacy.} Age and Sex are both binary, so
+each person has one of $k=4$ combinations. We perturb the pair together
+with generalized randomized response ($k$-RR): each person reports the
+true combination with probability $p = e^{\varepsilon}/(e^{\varepsilon}+3)$,
+and each of the 3 other combinations with probability
+$q = 1/(e^{\varepsilon}+3)$. Since $p/q = e^{\varepsilon}$, the pair is
+$\varepsilon$-LDP. Perturbing each attribute separately would use the
+budget twice (sequential composition, $2\varepsilon$ in total).
+
+\paragraph{Estimation.} If $c_v$ of the $n$ people report combination
+$v$, then $E[c_v] = n_v p + (n-n_v) q$, which gives the unbiased
+estimate
+\[
+\hat{n}_v = \frac{c_v - nq}{p - q}.
+\]
+We test $\varepsilon \in \{0.1, 0.25, 0.5, 1, 2, 3, 5, 8\}$. For each
+value we create 50 private data sets (different seeds) and report the
+mean absolute error (MAE) and the mean relative error (MRE) over the
+4 cells.
+
+\paragraph{Private classifier.} We use $\varepsilon = 1$ and the exact
+pipeline of Section~1: same split (70/15/15, seed 42, stratified on
+income), dummy variables, scaler fitted on train, logistic regression,
+threshold chosen on validation with balanced accuracy. The noise does
+not change income, so the train, validation and test sets contain
+exactly the same rows as in Section~1 (we checked this). The model is
+trained and evaluated on private data only. To see the effect of
+$\varepsilon$, we also train 5 private classifiers (5 noise seeds) for
+each $\varepsilon$.
 
 \subsection*{Results}
-% Add the results, tables or figures here.
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lrrrr}
+        \toprule
+        Age, Sex & Real & Observed (noisy) & Estimated & Rel. error \\
+        \midrule
+        $<25$, Female   & 2,146  & 5,955  & 2,277  & 6.1\% \\
+        $<25$, Male     & 2,715  & 6,065  & 2,644  & 2.6\% \\
+        $\geq25$, Female & 7,627  & 7,615  & 7,802  & 2.3\% \\
+        $\geq25$, Male   & 17,651 & 10,504 & 17,416 & 1.3\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Cross-tabulation of Age and Sex: real, private ($\varepsilon=1$) and estimated counts.}
+    \label{tab:ex4-crosstab}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{rrrr}
+        \toprule
+        $\varepsilon$ & MAE (people) & MRE & Negative estimates \\
+        \midrule
+        0.1  & 2,198 & 55.4\% & 8.5\% \\
+        0.25 & 873   & 22.2\% & 0.5\% \\
+        0.5  & 411   & 10.2\% & 0\% \\
+        1    & 196   & 4.8\%  & 0\% \\
+        2    & 78    & 1.9\%  & 0\% \\
+        3    & 40    & 0.9\%  & 0\% \\
+        5    & 15    & 0.3\%  & 0\% \\
+        8    & 3     & 0.1\%  & 0\% \\
+        \bottomrule
+    \end{tabular}
+    \caption{Estimation error of the Age $\times$ Sex counts (mean over 50 runs).}
+    \label{tab:ex4-errors}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lrr}
+        \toprule
+        Model & Accuracy & Balanced accuracy \\
+        \midrule
+        Classifier (Section 1)        & 78.96\% & 81.54\% \\
+        Private classifier, $\varepsilon=1$ & 79.69\% & 81.23\% \\
+        \midrule
+        Private, $\varepsilon=0.1$ (5 runs) & 78.96\% & 81.12\% $\pm$ 0.06 \\
+        Private, $\varepsilon=1$ (5 runs)   & 79.56\% & 81.12\% $\pm$ 0.06 \\
+        Private, $\varepsilon=3$ (5 runs)   & 78.28\% & 81.10\% $\pm$ 0.33 \\
+        Private, $\varepsilon=8$ (5 runs)   & 78.96\% & 81.53\% $\pm$ 0.03 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Test performance of the classifier and of the private classifier.}
+    \label{tab:ex4-performance}
+\end{table}
+
+With $\varepsilon = 1$, 52.7\% of the people report a wrong combination.
+The private classifier has 949 true positives and 741 false positives
+(976 and 801 for the classifier).
 
 \subsection*{Discussion}
-% Explain the results and any limitations.
+\paragraph{Estimation.} The raw private counts are far from the real
+ones: the noise moves people towards the small groups
+(Table~\ref{tab:ex4-crosstab}). After correction, the estimates are
+close to the real values. The error falls quickly as $\varepsilon$ grows
+(Table~\ref{tab:ex4-errors}), and the measured standard deviations match
+the theoretical variance of the estimator. The absolute error is similar
+in all cells, so the relative error is largest for the smallest group,
+people under 25. At $\varepsilon = 0.1$ the counts are not usable. With
+$\varepsilon = 1$, more than half of the reported answers are false,
+which gives strong deniability, while the counts stay within about 5\%
+of the real values.
+
+\paragraph{Performance.} Privacy has almost no impact on the model
+(Table~\ref{tab:ex4-performance}): balanced accuracy drops by 0.3 points
+at $\varepsilon = 1$, and only by 0.4 points at $\varepsilon = 0.1$,
+where the private Age and Sex are almost pure noise. Accuracy changes a
+little more only because the selected threshold changes between runs.
+
+\paragraph{Why.} Other columns carry the same information. Using
+\texttt{relationship} alone, we guess the real Sex for 77.9\% of the
+people (\texttt{Husband} is always male, \texttt{Wife} always female)
+and the real Age group for 87.3\%. This is better than the private Sex
+at $\varepsilon=1$ (65.0\% correct). The model therefore uses these
+proxy columns instead of the noisy attributes.
+
+\paragraph{Limitation.} LDP protects what a person reports, but not the
+information itself, which can still be inferred from proxies. This also
+matters for fairness: a mitigation method based on the noisy Age and Sex
+uses wrong group labels (Section~5).
 
 \null\par
