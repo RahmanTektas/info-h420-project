@@ -1,12 +1,63 @@
 \section{Explainability}
 
 \subsection*{Method}
-% Describe the approach and any assumptions.
+In this part, we explain the private classifier of Section 4. We rebuild the private classifier in the exact same way as in Part 4. The true values of 'Age' and 'Sex' are
+kept in separate columns. They are never used as features by the model, they are only used to explain if noise has an impact on the model's confident mistake at the end.
+
+\paragraph{Confident mistakes:} The decision threshold is about 0.25 and this threshold can't be used to define confidence. We follow the same threshold as in the practice session: a prediction is highly confident when the model
+gives more than 95\% probability to one class. A confident mistake can be a confident false positive ($P(>50K) > 0.95$ but the
+real income is at most 50K) or a confident false negative
+($P(>50K) < 0.05$ but the real income is above 50K).
+
+\paragraph{Explanations:} To get exact Shapley values (in
+log-odds), we use \texttt{LinearExplainer} from SHAP. To check if the noise is causing the
+confident mistakes, we:
+\begin{itemize}
+    \item compare the percentage of people with a noisy Age or Sex among the confident mistakes and in the whole test set
+    \item predict again with the real 'Age' and 'Sex'
+    \item look at the SHAP values
+of Age and Sex
+\end{itemize} 
+We also compare with the classifier of Part 1 on the same test people (this classifier is not private, so this shows which confident mistakes are caused by the noise added by privacy, and which confident mistakes come from the data).
 
 \subsection*{Results}
-% Add the results, tables or figures here.
+The private classifier makes 31 confident mistakes on the test set: 29
+false negatives and 2 false positives. Most false negatives are not
+married, have a low education level and no capital gain. Both false
+positives have a large capital gain. For the test set, marital status, capital gain, education, occupation and
+relationship have the largest SHAP values, but 'Age' and 'Sex' are very close to 0. For row 6433, a false positive, the capital gain adds $+12.93$ to
+the log-odds (and outweighs a preschool education ($-2.57$) for instance).
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lr}
+        \toprule
+        Check & Result \\
+        \midrule
+        Noisy Age or Sex: test set / mistakes & 53.9\% / 45.2\% \\
+        Mistakes corrected with real Age and Sex & 0 of 31 \\
+        Mean $|$SHAP$|$ of Age / Sex on mistakes & 0.003 / 0.0005 \\
+        Weight of Age / Sex: Section 1 classifier & 0.687 / 0.430 \\
+        Weight of Age / Sex: private classifier & 0.003 / 0.000 \\
+        Confident mistakes: Section 1 / private & 23 / 31 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Table showing the impact of noise}
+    \label{tab:ex6-audit}
+\end{table}
+
+20 of the 31 confident mistakes are shared with the classifier of
+Section 1. For the 11 others, the classifier of Section 1 is also wrong, but not confident.
 
 \subsection*{Discussion}
-% Explain the results and any limitations.
+The confident false negatives earn more than 50k but have characteristics
+that almost always means a lower income in the training data, so the
+model is very sure. The confident false positives all have a big
+capital gain, which influences the model highly to predict that they earn more than 50K.
 
-\null\par
+The table~\ref{tab:ex6-audit} shows that the noisy 'Age' and 'Sex' are not responsible for the confident mistakes: noise is
+not more present among them, the real values correct none of these confident mistakes, and
+'Age' and 'Sex' contribute almost nothing, the private classifiers ignores them. With $\varepsilon = 1$ these
+attributes are too noisy which explains why the private classifier ignores them. Privacy still has an effect at the level of the model:
+without 'Age' and 'Sex', the private classifier is wrongly confident more often
+(31 against 23 for the 'normal' classifier from Part 1).
