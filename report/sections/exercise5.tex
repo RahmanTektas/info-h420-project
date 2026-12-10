@@ -13,7 +13,9 @@ We compare two models:
 
 For both classifiers, the decision threshold is optimized using the validation set to maximize balanced accuracy. The resulting models are then evaluated on the test set.
 
-To evaluate fairness, we use the real (non-perturbed) values of Age and Sex, as specified in the exercise. We measure the Demographic Parity Difference (DPD) separately for Age, Sex, and their intersection. DPD is defined as the difference between the highest and lowest positive prediction rates across groups. A lower DPD indicates better demographic parity.
+To evaluate fairness, we use the real (non-perturbed) values of Age and Sex, as specified in the exercise.
+ We measure the Demographic Parity Difference (DPD) separately for Age, Sex, and their intersection. 
+ DPD is defined as the difference between the highest and lowest positive prediction rates across groups. A lower DPD indicates better demographic parity.
 
 \subsection*{Results}
 
@@ -54,14 +56,20 @@ Regarding predictive performance, the fair classifier obtains an accuracy of 0.7
 
 \subsection*{Discussion}
 
-The results show that the private+fair classifier achieves better predictive performance, with improvements in both accuracy and balanced accuracy. However, its demographic parity is worse across all three evaluations.
+The results show that the private+fair classifier achieves better predictive performance, with improvements in both accuracy and balanced accuracy. 
+However, its demographic parity is worse across all three evaluations.
 
-Looking at the individual selection rates helps explain this result. For example, the selection rate for Age 0 decreases from 16.30\% to 5.39\%, while the rate for Age 1 remains relatively stable (45.09\% to 44.30\%). A similar decrease can be observed for both Sex 0 and the intersectional groups containing Age 0. In particular, the selection rate for Age 0 and Sex 0 drops from 12.99\% to 3.02\%.
+Looking at the individual selection rates helps explain this result. For example, the selection rate for Age 0 decreases from 16.30\% to 5.39\%, 
+while the rate for Age 1 remains relatively stable (45.09\% to 44.30\%). A similar decrease can be observed for both Sex 0 and the intersectional groups containing Age 0.
+ In particular, the selection rate for Age 0 and Sex 0 drops from 12.99\% to 3.02\%.
 
-Consequently, the difference between the highest and lowest selection rates becomes larger. The DPD increases from 0.2879 to 0.3891 for Age, from 0.2583 to 0.3250 for Sex, and from 0.4035 to 0.5179 for Age $\times$ Sex. The largest deterioration occurs for the intersectional groups.
+Consequently, the difference between the highest and lowest selection rates becomes larger. The DPD increases from 0.2879 to 0.3891 for Age, 
+from 0.2583 to 0.3250 for Sex, and from 0.4035 to 0.5179 for Age $\times$ Sex. The largest deterioration occurs for the intersectional groups.
 
-The deterioration is not evenly distributed. Most of the increase in disparity comes from lower selection rates for groups with Age = 0, while the Age = 1, Sex = 1 group actually sees a small increase.
+The deterioration is not evenly distributed. Most of the increase in disparity comes from lower selection rates for groups with Age = 0, while the Age = 1,
+ Sex = 1 group actually sees a small increase.
 
-Overall, the privacy mechanism improves predictive performance in this experiment but appears to reduce the effectiveness of the fairness mitigation method. This highlights a trade-off between predictive performance and demographic parity. One limitation is that DPD only considers differences in selection rates and does not capture every aspect of fairness.
+Overall, the privacy mechanism improves predictive performance in this experiment but appears to reduce the effectiveness of the fairness mitigation method.
+ This highlights a trade-off between predictive performance and demographic parity. One limitation is that DPD only considers differences in selection rates and does not capture every aspect of fairness.
 
 \null\par
