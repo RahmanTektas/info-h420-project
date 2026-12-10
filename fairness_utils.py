@@ -185,3 +185,28 @@ def evaluate_all_fairness(y_true, y_pred, age, sex):
         "sex_metrics": sex_metrics,
         "intersection_metrics": intersection_metrics
     }
+
+
+def train_private_fair_classifier(X_train_private, y_train, age_real, sex_real):
+    """
+    Train a private+fair classifier using
+    intersectional reweighing.
+
+    The real sensitive attributes are used to compute
+    fairness weights, while the classifier is trained
+    on the private features.
+    """
+
+    weights = compute_reweighing_weights(
+        age_real,
+        sex_real,
+        y_train
+    )
+
+    model = train_fair_classifier(
+        X_train_private,
+        y_train,
+        weights
+    )
+
+    return model
