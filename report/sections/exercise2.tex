@@ -1,12 +1,74 @@
 \section{Sustainability}
 
 \subsection*{Method}
-% Describe the approach and any assumptions.
+We reuse the classifier and prepared data from Section~1. We estimate
+CPU and RAM energy with CodeCarbon on an M4 Max MacBook Pro (64~GB RAM),
+sampling every 50~ms in machine mode, with a 55~W maximum CPU-power
+estimate. The Provider boundary covers fitting a fresh logistic
+regression; the Consumer boundary covers test-set prediction and
+threshold application. Preprocessing, model loading and network serving
+are excluded.
+
+Following the Green Software Foundation's specification,\footnote{\url{https://sci.greensoftware.foundation/}}
+we calculate
+\[
+\mathrm{SCI}=\frac{EI+M}{R},
+\qquad M=TE\frac{t}{L}.
+\]
+Here $E$ is energy in kWh, $I$ is grid intensity in gCO$_2$e/kWh,
+$M$ is allocated embodied emissions in grams, and $R$ counts functional
+units. We use Belgium's bundled annual average,
+$I=149.82$~gCO$_2$e/kWh. We estimate $TE=227.25$~kgCO$_2$e by applying
+the base model's 75\% non-use share to the 303~kg M4 Max footprint in
+Apple's 2024 environmental report. This is a configuration proxy.
+We assume a six-year lifetime $L$ and full-machine reservation; $t$ is
+tracked execution time. Both times are expressed in seconds and $TE$
+in grams.
+
+We measure 100 fresh fits and 100 inference loops. Each inference loop
+contains 390 passes over the 4,521 test rows to make this fast workload
+observable. Block emissions are divided by 100 for one fit, or by
+176,319 for 1,000 predictions.
+
+For carbon-aware simulation, we execute a GSF Impact Framework manifest
+using the course's historical grid profiles for 15 May 2025, keeping
+energy, runtime and embodied allocation fixed while changing $I$.
 
 \subsection*{Results}
-% Add the results, tables or figures here.
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lrrr}
+        \toprule
+        Boundary (functional unit) & $E$ (mWh) & $M$ (mg) & SCI (mg) \\
+        \midrule
+        Provider (one fit) & 0.0822 & 0.0343 & 0.0466 \\
+        Consumer (1,000 predictions) & $1.00\times10^{-4}$ & $3.76\times10^{-5}$ & $5.26\times10^{-5}$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Estimated energy, embodied emissions and SCI per functional
+    unit. Carbon values are in mgCO$_2$e.}
+    \label{tab:sustainability-results}
+\end{table}
+
+Belgium's highest intensity is 139.5~gCO$_2$e/kWh at 06:00 UTC, and
+its lowest is 85.7 at 16:00 UTC. Moving training between these hours
+reduces SCI from 0.0458 to 0.0414~mg per fit (9.66\%). Replacing Belgium's daily mean
+intensity (118.09) with France's (22.82) reduces SCI from 0.0440 to
+0.0362~mg per fit (17.78\%). These comparisons use the same historical
+day, separately from the annual baseline.
 
 \subsection*{Discussion}
-% Explain the results and any limitations.
+Embodied emissions represent about 74\% of baseline training SCI,
+limiting the benefits of cleaner electricity alone. Faster execution
+and longer hardware service life can also reduce the allocated footprint.
 
-\null\par
+Time shifting can delay training; location shifting introduces transfer
+costs and may require different hardware. These overheads could outweigh
+the small absolute savings for this classifier. We assume no hardware
+is reserved while waiting. The simulations isolate grid intensity and
+do not measure an actual cloud deployment or forecast future conditions.
+
+The energy values are CPU/RAM model estimates affected by background
+activity and power assumptions. Together with the approximate embodied
+footprint and assumed lifetime, this limits their precision. They cover
+the declared stages rather than the complete laptop or ML lifecycle.
