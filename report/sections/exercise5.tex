@@ -13,15 +13,21 @@ We compare two models:
 
 For both classifiers, the decision threshold is optimized using the validation set to maximize balanced accuracy. The resulting models are then evaluated on the test set.
 
+For the private+fair classifier, we use $\varepsilon=1$ and noise seed
+42, as in Section~4. We compute the reweighing weights from the noisy
+Age and Sex values in the training set. The real values are kept only
+for the fairness audit.
+
 To evaluate fairness, we use the real (non-perturbed) values of Age and Sex, as specified in the exercise.
  We measure the Demographic Parity Difference (DPD) separately for Age, Sex, and their intersection. 
  DPD is defined as the difference between the highest and lowest positive prediction rates across groups. A lower DPD indicates better demographic parity.
 
 \subsection*{Results}
 
-The following table compares the selection rates and Demographic Parity Differences (DPD) of both classifiers.
+The following table compares the Demographic Parity Differences (DPD) of both classifiers.
 
-\begin{center}
+\begin{table}[H]
+\centering
 \begin{tabular}{lccc}
 \hline
 \textbf{Group} & \textbf{Fair classifier} & \textbf{Private+fair} & \textbf{DPD increase} \\
@@ -31,11 +37,14 @@ Sex & 0.2583 & 0.3250 & 0.0668 \\
 Age $\times$ Sex & 0.4035 & 0.5179 & 0.1144 \\
 \hline
 \end{tabular}
-\end{center}
+\caption{Demographic parity differences for the fair and private+fair classifiers.}
+\label{tab:private-fair-dpd}
+\end{table}
 
 The selection rates for each group are shown below.
 
-\begin{center}
+\begin{table}[H]
+\centering
 \begin{tabular}{lcc}
 \hline
 \textbf{Group} & \textbf{Fair classifier} & \textbf{Private+fair} \\
@@ -50,7 +59,9 @@ Age 1, Sex 0 & 0.2600 & 0.1998 \\
 Age 1, Sex 1 & 0.5334 & 0.5481 \\
 \hline
 \end{tabular}
-\end{center}
+\caption{Positive prediction rates within the real Age and Sex groups.}
+\label{tab:private-fair-rates}
+\end{table}
 
 Regarding predictive performance, the fair classifier obtains an accuracy of 0.7678 and a balanced accuracy of 0.7940. 
 The private+fair classifier obtains an accuracy of 0.7936 and a balanced accuracy of 0.8124.
@@ -70,6 +81,6 @@ from 0.2583 to 0.3250 for Sex, and from 0.4035 to 0.5179 for Age $\times$ Sex. T
 The deterioration is not evenly distributed. Most of the increase in disparity comes from lower selection rates for groups with Age = 0, while the Age = 1,
  Sex = 1 group actually sees a small increase.
 
-Overall, the privacy mechanism improves predictive performance in this experiment but appears to reduce the effectiveness of the fairness mitigation method.
+Overall, the private+fair classifier has better predictive performance in this experiment, but the fairness mitigation is less effective on the real groups. This comparison uses one noise seed and a separately selected threshold for each model, so it does not show that privacy generally improves prediction.
  This highlights a trade-off between predictive performance and demographic parity. One limitation is that DPD only considers differences in 
  selection rates and does not capture every aspect of fairness.

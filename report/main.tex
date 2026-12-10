@@ -16,14 +16,14 @@
 \sujet{Management of Data Science and Business Workflows}
 \instructor{\textsc{Dimitris Sacharidis}}
 
-% Replace the five placeholders with the other group members.
+% Group members.
 \students{
 Rahman \textsc{Tektas, 000542557} \\
 Irène \textsc{Soffack Mafoken, 000562609}\\
 Anabelle \textsc{Meli, 000626009} \\
 Henock \textsc{Mbolitumbalani Likoyo, 000624099} \\
 Aroch \textsc{Eden, 000542373} \\
-Thomas \textit{Van Stichel, 000513263}
+Thomas \textsc{Van Stichel, 000513263}
 }
 
 \fairemarges
@@ -43,4 +43,22 @@ Thomas \textit{Van Stichel, 000513263}
 \input{sections/exercise7}
 \input{sections/exercise8}
 
+\section*{Conclusion}
+\markboth{Conclusion}{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+Across the experiments, improving one result did not improve everything
+else. Reweighing reduced demographic disparities, but also reduced
+balanced accuracy. With noisy Age and Sex, predictive performance stayed
+close to the reference classifier, while reweighing was less effective
+when evaluated on the real groups.
+
+The explanations also showed why accuracy alone is not enough. The
+private classifier made some very confident mistakes, and a readable LLM
+explanation could still describe a feature in the wrong direction.
+For sustainability, the estimated savings from changing the time or
+location depended on the energy and hardware assumptions. These results
+apply to our data split and experimental settings; they do not establish
+one best choice for every situation.
+
 \end{document}
+

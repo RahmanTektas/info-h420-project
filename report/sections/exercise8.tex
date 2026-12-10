@@ -12,6 +12,10 @@ Decision Tree, Random Forest and Gradient Boosting.
 We retained the preprocessing and data split from
 Exercise 1 and optimized each classifier's decision
 threshold on the validation set using balanced accuracy.
+The Decision Tree has a maximum depth of 10. Random Forest uses
+100 trees, and Gradient Boosting uses 100 estimators, a learning rate
+of 0.1 and a maximum depth of 3. We use random seed 42 for these
+three classifiers.
 
 Fairness was evaluated using the DPD metrics introduced
 in Exercise 3, without applying fairness mitigation.
@@ -27,7 +31,7 @@ with confidence of at least 90\%.
 
 \subsection*{Results}
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \small
     \begin{tabular}{lrrrr}
@@ -101,15 +105,3 @@ evaluated criteria. These findings highlighted the
 importance of considering multiple Responsible AI
 dimensions when selecting a classifier, rather than
 relying exclusively on predictive accuracy.
-\section{Exploration}
-
-\subsection*{Method}
-% Describe the approach and any assumptions.
-
-\subsection*{Results}
-% Add the results, tables or figures here.
-
-\subsection*{Discussion}
-% Explain the results and any limitations.
-
-\null\par

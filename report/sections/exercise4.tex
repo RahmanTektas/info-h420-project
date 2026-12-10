@@ -38,7 +38,7 @@ $\varepsilon$, we also train 5 private classifiers (5 noise seeds) for
 each $\varepsilon$.
 
 \subsection*{Results}
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \begin{tabular}{lrrrr}
         \toprule
@@ -54,7 +54,7 @@ each $\varepsilon$.
     \label{tab:ex4-crosstab}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \begin{tabular}{rrrr}
         \toprule
@@ -74,7 +74,7 @@ each $\varepsilon$.
     \label{tab:ex4-errors}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \begin{tabular}{lrr}
         \toprule
@@ -105,27 +105,33 @@ close to the real values. The error falls quickly as $\varepsilon$ grows
 (Table~\ref{tab:ex4-errors}), and the measured standard deviations match
 the theoretical variance of the estimator. The absolute error is similar
 in all cells, so the relative error is largest for the smallest group,
-people under 25. At $\varepsilon = 0.1$ the counts are not usable. With
+people under 25. At $\varepsilon = 0.1$, the estimates have a large mean relative error
+and some are negative, which makes them difficult to use directly. With
 $\varepsilon = 1$, more than half of the reported answers are false,
-which gives strong deniability, while the counts stay within about 5\%
-of the real values.
+which gives strong deniability, while the mean relative error of the estimated counts is about 5\%.
+This is an average over groups and runs, not a bound for every estimate.
 
 \paragraph{Performance.} Privacy has almost no impact on the model
 (Table~\ref{tab:ex4-performance}): balanced accuracy drops by 0.3 points
 at $\varepsilon = 1$, and only by 0.4 points at $\varepsilon = 0.1$,
 where the private Age and Sex are almost pure noise. Accuracy changes a
-little more only because the selected threshold changes between runs.
+little more. The selected threshold also changes between runs, so these
+results reflect changes in both the trained model and its threshold.
 
 \paragraph{Why.} Other columns carry the same information. Using
 \texttt{relationship} alone, we guess the real Sex for 77.9\% of the
-people (\texttt{Husband} is always male, \texttt{Wife} always female)
+people (\texttt{Husband} is almost always male, \texttt{Wife} almost always female)
 and the real Age group for 87.3\%. This is better than the private Sex
-at $\varepsilon=1$ (65.0\% correct). The model therefore uses these
-proxy columns instead of the noisy attributes.
+at $\varepsilon=1$ (65.0\% correct). These results show that information about Age and Sex remains in other
+columns. This may help explain why adding noise has little effect on
+predictive performance, although this check alone does not establish
+which proxy columns the income model uses.
 
-\paragraph{Limitation.} LDP protects what a person reports, but not the
-information itself, which can still be inferred from proxies. This also
+\paragraph{Limitation.} The LDP guarantee applies to the randomized Age--Sex
+answer. It does not prevent the other, unchanged columns from revealing
+information about these attributes. This also
 matters for fairness: a mitigation method based on the noisy Age and Sex
 uses wrong group labels (Section~5).
 
 \null\par
+

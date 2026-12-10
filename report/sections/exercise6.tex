@@ -18,7 +18,7 @@ confident mistakes, we:
     \item look at the SHAP values
 of Age and Sex
 \end{itemize} 
-We also compare with the classifier of Part 1 on the same test people (this classifier is not private, so this shows which confident mistakes are caused by the noise added by privacy, and which confident mistakes come from the data).
+We also compare with the classifier of Part 1 on the same test people (this classifier is not private, so this lets us check whether the same people are also misclassified without privacy).
 
 \subsection*{Results}
 The private classifier makes 31 confident mistakes on the test set: 29
@@ -28,7 +28,26 @@ positives have a large capital gain. For the test set, marital status, capital g
 relationship have the largest SHAP values, but 'Age' and 'Sex' are very close to 0. For row 6433, a false positive, the capital gain adds $+12.93$ to
 the log-odds (and outweighs a preschool education ($-2.57$) for instance).
 
-\begin{table}[htbp]
+\paragraph{One example.} Row 6433 has a real income of at most 50K, but
+our private classifier predicts above 50K with probability 99.9\%.
+Figure~\ref{fig:shap-6433} shows the explanation already used in our
+analysis. The capital gain of 41,310 has the largest contribution
+($+12.93$), while preschool education ($-2.57$) and the farming-fishing
+occupation ($-1.20$) push in the opposite direction. Age and Sex have
+almost no contribution in this example. The large positive contribution
+from capital gain outweighs the negative ones, even though the final
+prediction is wrong.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\linewidth]{img/shap_6433.png}
+    \caption{SHAP explanation of the private classifier for row 6433.
+    Positive contributions push towards income above 50K; negative
+    contributions push towards income at most 50K. Values are in log-odds.}
+    \label{fig:shap-6433}
+\end{figure}
+
+\begin{table}[H]
     \centering
     \begin{tabular}{lr}
         \toprule
@@ -55,9 +74,17 @@ that almost always means a lower income in the training data, so the
 model is very sure. The confident false positives all have a big
 capital gain, which influences the model highly to predict that they earn more than 50K.
 
-The table~\ref{tab:ex6-audit} shows that the noisy 'Age' and 'Sex' are not responsible for the confident mistakes: noise is
-not more present among them, the real values correct none of these confident mistakes, and
-'Age' and 'Sex' contribute almost nothing, the private classifiers ignores them. With $\varepsilon = 1$ these
-attributes are too noisy which explains why the private classifier ignores them. Privacy still has an effect at the level of the model:
-without 'Age' and 'Sex', the private classifier is wrongly confident more often
-(31 against 23 for the 'normal' classifier from Part 1).
+Table~\ref{tab:ex6-audit} suggests that the noisy 'Age' and 'Sex' have
+little direct influence on these confident mistakes: noise is not more
+frequent among them, restoring the real values corrects none of them,
+and their SHAP contributions are very small. With $\varepsilon=1$, the
+private classifier gives these attributes much less weight than the
+classifier from Section~1.
+
+This does not rule out an effect of noise during training. When we
+restore the real values, we keep the already trained private model.
+The classifier trained with noisy Age and Sex makes 31 confident
+mistakes, compared with 23 for the classifier from Section~1. Our checks
+therefore concern the direct effect of the input values on these
+predictions, rather than proving that privacy has no effect on the model.
+
